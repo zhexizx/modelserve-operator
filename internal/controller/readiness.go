@@ -15,6 +15,10 @@ type observation struct {
 	canaryDone  bool
 }
 
+// deploymentReady reports whether dep has finished rolling out to its latest
+// generation with exactly want non-terminating, updated, and available replicas.
+// Checking ReadyReplicas alone would false-positive during a rolling update
+// while old Pods are still ready (same criteria as `kubectl rollout status`).
 func deploymentReady(dep *appsv1.Deployment, want int32) bool {
 	status := dep.Status
 	complete := status.ObservedGeneration >= dep.Generation &&
@@ -50,6 +54,11 @@ func setCond(md *servingv1alpha1.ModelDeployment, condType string, status metav1
 	})
 }
 
+// applyStatus updates md.Status in memory from the reconcile outcome:
+//   - ObservedGeneration is always advanced to md.Generation to indicate this
+//     revision was processed (success or failure is reflected in Degraded).
+//   - Stable/Canary ready counts are only overwritten on success so a partial
+//     observation on error does not flash 0/0.
 func applyStatus(md *servingv1alpha1.ModelDeployment, obs observation, reconcileErr error) {
 	md.Status.ObservedGeneration = md.Generation
 	if reconcileErr == nil {

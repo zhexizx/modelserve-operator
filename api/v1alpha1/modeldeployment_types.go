@@ -35,16 +35,8 @@ type CanarySpec struct {
 	Weight int32 `json:"weight"`
 }
 
-// EDIT THIS FILE!  THIS IS SCAFFOLDING FOR YOU TO OWN!
-// NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
-
-// ModelDeploymentSpec defines the desired state of ModelDeployment
+// ModelDeploymentSpec defines the desired state of ModelDeployment.
 type ModelDeploymentSpec struct {
-	// INSERT ADDITIONAL SPEC FIELDS - desired state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
-	// The following markers will use OpenAPI v3 schema to validate the value
-	// More info: https://book.kubebuilder.io/reference/markers/crd-validation.html
-
 	// +required
 	// +kubebuilder:validation:MinLength=1
 	Image string `json:"image"`
@@ -58,7 +50,7 @@ type ModelDeploymentSpec struct {
 	// +optional
 	// +kubebuilder:validation:Minimum=1
 	// +kubebuilder:validation:Maximum=65535
-	// +default=8080
+	// +kubebuilder:default=8080
 	Port *int32 `json:"port,omitempty"`
 	// +optional
 	Resources corev1.ResourceRequirements `json:"resources,omitempty"`
@@ -70,21 +62,10 @@ type ModelDeploymentSpec struct {
 
 // ModelDeploymentStatus defines the observed state of ModelDeployment.
 type ModelDeploymentStatus struct {
-	// INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
-	// Important: Run "make" to regenerate code after modifying this file
-
-	// For Kubernetes API conventions, see:
-	// https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md#typical-status-properties
-
-	// conditions represent the current state of the ModelDeployment resource.
-	// Each condition has a unique type and reflects the status of a specific aspect of the resource.
-	//
-	// Standard condition types include:
-	// - "Available": the resource is fully functional
-	// - "Progressing": the resource is being created or updated
-	// - "Degraded": the resource failed to reach or maintain its desired state
-	//
-	// The status of each condition is one of True, False, or Unknown.
+	// Conditions represent the current state of the ModelDeployment resource:
+	// - "Ready": all target tracks have completed rollout and are available
+	// - "Progressing": a rollout is in progress (mutually exclusive with Ready)
+	// - "Degraded": reconciliation failed; Message contains the error details
 	// +listType=map
 	// +listMapKey=type
 	// +optional
@@ -107,7 +88,7 @@ type ModelDeploymentStatus struct {
 type ModelDeployment struct {
 	metav1.TypeMeta `json:",inline"`
 
-	// metadata is a standard object getadata
+	// metadata is a standard object metadata
 	// +optional
 	metav1.ObjectMeta `json:"metadata,omitzero"`
 
