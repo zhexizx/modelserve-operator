@@ -96,6 +96,14 @@ test-e2e: setup-test-e2e manifests generate fmt vet ## Run the e2e tests. Expect
 cleanup-test-e2e: ## Tear down the Kind cluster used for e2e tests
 	@$(KIND) delete cluster --name $(KIND_CLUSTER)
 
+.PHONY: kind-demo
+kind-demo: ## Spin up an isolated Kind cluster, deploy the operator, and demo 80/20 canary traffic splitting
+	bash scripts/demo.sh up
+
+.PHONY: kind-demo-clean
+kind-demo-clean: ## Delete the Kind cluster created by make kind-demo
+	bash scripts/demo.sh down
+
 .PHONY: lint
 lint: golangci-lint ## Run golangci-lint linter
 	"$(GOLANGCI_LINT)" run
